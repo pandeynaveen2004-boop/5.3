@@ -1,0 +1,238 @@
+const mongoose = require('mongoose');
+
+
+2	+
+3	+
+const productSchema = new mongoose.Schema({
+4	+
+  name: { type: String, required: true },
+5	+
+  brand: { type: String, required: true },
+6	+
+  category: {
+7	+
+    main: { type: String, required: true },
+8	+
+    sub: { type: String }
+9	+
+  },
+10	+
+  price: {
+11	+
+    base: { type: Number, required: true },
+12	+
+    discount: { type: Number, default: 0 },
+13	+
+    final: { type: Number, required: true }
+14	+
+  },
+15	+
+  description: { type: String },
+16	+
+  specifications: {
+17	+
+    material: String,
+18	+
+    dimensions: {
+19	+
+      width: Number,
+20	+
+      height: Number,
+21	+
+      depth: Number
+22	+
+    },
+23	+
+    weight: Number
+24	+
+  },
+25	+
+  variants: [{
+26	+
+    color: String,
+27	+
+    size: String,
+28	+
+    images: [String],
+29	+
+    sku: String,
+30	+
+    stock: Number
+31	+
+  }],
+32	+
+  warehouses: [{
+33	+
+    name: String,
+34	+
+    location: String,
+35	+
+    quantity: Number
+36	+
+  }],
+37	+
+  reviews: [{
+38	+
+    user: String,
+39	+
+    rating: { type: Number, min: 1, max: 5 },
+40	+
+    comment: String,
+41	+
+    date: { type: Date, default: Date.now }
+42	+
+  }]
+43	+
+}, { timestamps: true });
+44	+
+45	+
+module.exports = mongoose.model('Product', productSchema);
+46	+
+const mongoose = require('mongoose');
+47	+
+const Product = require('./productModel');
+48	+
+49	+
+mongoose.connect('mongodb://127.0.0.1:27017/ecommerce', {
+50	+
+  useNewUrlParser: true,
+51	+
+  useUnifiedTopology: true
+52	+
+})
+53	+
+.then(() => console.log("✅ MongoDB Connected"))
+54	+
+.catch(err => console.error(err));
+55	+
+56	+
+async function createProduct() {
+57	+
+  const product = new Product({
+58	+
+    name: "Wireless Bluetooth Headphones",
+59	+
+    brand: "Sony",
+60	+
+    category: {
+61	+
+      main: "Electronics",
+62	+
+      sub: "Headphones"
+63	+
+    },
+64	+
+    price: {
+65	+
+      base: 7999,
+66	+
+      discount: 10,
+67	+
+      final: 7199
+68	+
+    },
+69	+
+    description: "Noise-cancelling over-ear headphones with long battery life.",
+70	+
+    specifications: {
+71	+
+      material: "Plastic + Metal",
+72	+
+      dimensions: { width: 15, height: 20, depth: 5 },
+73	+
+      weight: 250
+74	+
+    },
+75	+
+    variants: [
+76	+
+      {
+77	+
+        color: "Black",
+78	+
+        size: "Standard",
+79	+
+        images: [
+80	+
+          "https://example.com/images/headphones-black-front.jpg",
+81	+
+          "https://example.com/images/headphones-black-side.jpg"
+82	+
+        ],
+83	+
+        sku: "SONY-BT-BLK",
+84	+
+        stock: 50
+85	+
+      },
+86	+
+      {
+87	+
+        color: "Blue",
+88	+
+        size: "Standard",
+89	+
+        images: [
+90	+
+          "https://example.com/images/headphones-blue.jpg"
+91	+
+        ],
+92	+
+        sku: "SONY-BT-BLU",
+93	+
+        stock: 30
+94	+
+      }
+95	+
+    ],
+96	+
+    warehouses: [
+97	+
+      { name: "Warehouse A", location: "Delhi", quantity: 40 },
+98	+
+      { name: "Warehouse B", location: "Mumbai", quantity: 40 }
+99	+
+    ],
+100	+
+    reviews: [
+101	+
+      { user: "Aman", rating: 5, comment: "Amazing sound quality!" },
+102	+
+      { user: "Priya", rating: 4, comment: "Battery life could be better." }
+103	+
+    ]
+104	+
+  });
+105	+
+106	+
+  const result = await product.save();
+107	+
+  console.log("Product Created:", result);
+108	+
+}
+109	+
+110	+
+createProduct();
+111	+
+const Product = require('./productModel');
+112	+
+113	+
+// Find all products under Electronics category
+114	+
+const electronics = await Product.find({ "category.main": "Electronics" });
+115	+
+116	+
+// Find products with stock in Mumbai warehouse
+117	+
+const mumbaiStock = await Product.find({ "warehouses.location": "Mumbai" });
+118	+
+119	+
+// Add a new review dynamically
+120	+
+await Product.updateOne(
+121	+
+  { name: "Wireless Bluetooth Headphones" },
+122	+
+  { $push: { reviews: { user: "Raj", rating: 5, comment: "Loved the noise cancellation!" } } }
+123	+
+);
